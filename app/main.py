@@ -1,28 +1,32 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, HTTPException
 from openai import APIConnectionError, APIStatusError, RateLimitError
 
+from app.routes.analysis import router as analysis_router
 from app.schemas.research import (
-    CompanyAnalysisRequest,
     MetricExplanationRequest,
     ResearchAnswer,
     ResearchQuestion,
 )
 from app.services.llm_service import (
-    analyze_company,
     ask_financial_research,
     explain_metric,
 )
 
 app = FastAPI(
     title="Financial Research Assistant API",
-    version="0.2.0",
-    description="Prompt-Engineered Financial Research Assistant",
+    version="0.3.0",
+    description="Structured Financial Research Assistant with Pydantic",
 )
+
+app.include_router(analysis_router)
 
 
 async def _execute_research_call(service_call: Callable[[], Awaitable[str]]) -> ResearchAnswer:
-    """Shared error-handling wrapper for all AI research endpoints."""
+    """Shared error-handling wrapper for text-based AI research endpoints."""
     try:
         answer = await service_call()
         return ResearchAnswer(answer=answer)
@@ -61,13 +65,6 @@ async def health_check():
 async def ask_research_question(payload: ResearchQuestion):
     return await _execute_research_call(
         lambda: ask_financial_research(payload.question)
-    )
-
-
-@app.post("/research/company-analysis", response_model=ResearchAnswer)
-async def company_analysis(payload: CompanyAnalysisRequest):
-    return await _execute_research_call(
-        lambda: analyze_company(company=payload.company, context=payload.context)
     )
 
 

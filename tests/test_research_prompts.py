@@ -37,11 +37,30 @@ def test_ask_endpoint_uses_general_research_prompt(mock_get_client):
     assert call_kwargs["input"] == "Explain revenue growth."
 
 
-@patch("app.services.llm_service.get_llm_client")
+import json
+
+@patch("app.services.analysis_service.get_llm_client")
 def test_company_analysis_endpoint_uses_company_prompt_and_context(mock_get_client):
+    mock_structured_output = json.dumps({
+        "company": "Example Technologies",
+        "reporting_period": None,
+        "information_quality": "partial",
+        "summary": "Revenue grew by 20% from ₹500 crore to ₹600 crore.",
+        "financial_metrics": {
+            "revenue_growth": 20.0,
+            "net_profit_margin": None,
+            "return_on_equity": None,
+        },
+        "strengths": ["Revenue increased by 20%"],
+        "risks": ["Missing profit metrics"],
+        "missing_information": ["Net profit", "Return on equity"],
+        "assumptions": [],
+        "conclusion": "Top-line revenue grew 20%, though profitability data is missing.",
+    })
+
     mock_client = MagicMock()
     mock_client.responses.create = AsyncMock(
-        return_value=_mock_llm_response("Revenue grew by 20% from ₹500 crore to ₹600 crore.")
+        return_value=_mock_llm_response(mock_structured_output)
     )
     mock_get_client.return_value = mock_client
 
@@ -52,13 +71,17 @@ def test_company_analysis_endpoint_uses_company_prompt_and_context(mock_get_clie
     response = client.post("/research/company-analysis", json=payload)
 
     assert response.status_code == 200
-    assert "20%" in response.json()["answer"]
+    data = response.json()
+    assert data["company"] == "Example Technologies"
+    assert data["financial_metrics"]["revenue_growth"] == 20.0
+    assert "20%" in data["summary"]
 
     # Verify COMPANY_ANALYSIS_PROMPT and user-supplied context were passed
     call_kwargs = mock_client.responses.create.call_args.kwargs
     assert call_kwargs["instructions"] == COMPANY_ANALYSIS_PROMPT
     assert "Example Technologies" in call_kwargs["input"]
     assert "₹500 crore to ₹600 crore" in call_kwargs["input"]
+
 
 
 @patch("app.services.llm_service.get_llm_client")
