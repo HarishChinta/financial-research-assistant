@@ -14,7 +14,7 @@ A FastAPI backend service that answers financial research questions, generates s
   - Shared `FINANCIAL_RESEARCH_SYSTEM_PROMPT` enforcing anti-hallucination rules, currency/unit consistency (`₹ crore` vs. `USD`), and explicit step-by-step math.
   - Built-in guardrails refusing stock price predictions, live market data lookups, personalized buy/sell advice, and flagging contradictory or incomplete numbers.
 - **Clean Architecture**: Separates API routers (`app/routes/`), prompt templates (`app/prompts/`), Pydantic request/response schemas (`app/schemas/`), LLM services (`app/services/`), and app entrypoint (`app/main.py`).
-- **Prompt Evaluation, Output Comparison & Offline Test Suite**: Includes a 10-case prompt evaluation suite (`experiments/prompt_evaluation.md`), a normal-vs-structured output comparison (`experiments/structured_output_comparison.md`), and 16 mocked `pytest` unit/API tests (`tests/`) that run without spending API tokens.
+- **Prompt Evaluation, Output Comparison & Offline Test Suite**: Includes a 10-case prompt evaluation suite (`experiments/prompt_evaluation.md`), a normal-vs-structured output comparison (`experiments/structured_output_comparison.md`), and 17 mocked `pytest` unit/API tests (`tests/`) that run without spending API tokens.
 
 ## Project Structure
 ```text

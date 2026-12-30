@@ -8,6 +8,8 @@ from app.schemas.analysis import (
     InformationQuality,
 )
 
+from app.services.analysis_service import _build_strict_schema
+
 
 def test_financial_metrics_accept_missing_values():
     metrics = FinancialMetrics(revenue_growth=None, net_profit_margin=None, return_on_equity=None)
@@ -68,3 +70,20 @@ def test_partial_quality_requires_missing_info():
 def test_request_validation():
     with pytest.raises(ValidationError):
         CompanyAnalysisRequest(company="", context="Too short")
+
+
+def test_build_strict_schema_inlines_nested_models():
+    schema = _build_strict_schema(CompanyAnalysis)
+
+    assert "$defs" not in schema
+    assert schema["additionalProperties"] is False
+    assert set(schema["required"]) == set(schema["properties"].keys())
+
+    metrics_schema = schema["properties"]["financial_metrics"]
+    assert metrics_schema["type"] == "object"
+    assert metrics_schema["additionalProperties"] is False
+    assert set(metrics_schema["required"]) == {
+        "revenue_growth",
+        "net_profit_margin",
+        "return_on_equity",
+    }

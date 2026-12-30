@@ -52,17 +52,6 @@ async def ask_financial_research(question: str) -> str:
     )
 
 
-async def analyze_company(company: str, context: str) -> str:
-    """Context-grounded company analysis using only user-supplied information."""
-    formatted_input = (
-        f"Company Name: {company.strip()}\n\n"
-        f"Supplied Financial Context:\n{context.strip()}"
-    )
-    return await _run_research_prompt(
-        instructions=COMPANY_ANALYSIS_PROMPT,
-        user_input=formatted_input,
-    )
-
 
 async def explain_metric(metric: str) -> str:
     """Structured explanation of a financial metric or ratio."""

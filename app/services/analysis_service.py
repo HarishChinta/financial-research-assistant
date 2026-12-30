@@ -58,6 +58,12 @@ async def analyze_company(company: str, context: str) -> CompanyAnalysis:
     if getattr(response, "status", None) == "incomplete":
         raise ValueError("Model response was incomplete (token limit or interruption).")
 
+    for item in getattr(response, "output", []) or []:
+        if getattr(item, "type", None) == "message":
+            for content in getattr(item, "content", []) or []:
+                if getattr(content, "type", None) == "refusal":
+                    raise ValueError(f"Model refused request: {content.refusal}")
+    
     if not response.output_text:
         raise ValueError("The model did not return any output text.")
 
